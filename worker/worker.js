@@ -60,7 +60,9 @@ async function sendEmail(data) {
     const unsubscribeLink = `http://localhost:3000/api/unsubscribe?email=${encodeURIComponent(data.email)}`;
 
     const info = await transporter.sendMail({
-      from: '"BulkMailX System" <system@bulkmailx.io>',
+      from: process.env.SMTP_USER
+        ? `"BulkMailX User" <${process.env.SMTP_USER}>`
+        : '"BulkMailX System" <system@bulkmailx.io>',
       to: data.email,
       subject: data.subject,
       html: `
