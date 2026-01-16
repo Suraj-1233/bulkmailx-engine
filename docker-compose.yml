@@ -1,0 +1,38 @@
+services:
+  app:
+    build: ./api
+    ports:
+      - "3001:3000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    networks:
+      - bulkmailx
+
+  redis:
+    image: redis:alpine
+    networks:
+      - bulkmailx
+
+  worker:
+    build: ./worker
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SMTP_HOST=mta
+      - SMTP_PORT=25
+    depends_on:
+      - redis
+      - mta
+    networks:
+      - bulkmailx
+
+  mta:
+    build: ./mta
+    ports:
+      - "25:25"
+    networks:
+      - bulkmailx
+
+networks:
+  bulkmailx:

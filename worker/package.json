@@ -1,0 +1,9 @@
+{
+  "name": "bulkmailx-worker",
+  "version": "1.0.0",
+  "main": "worker.js",
+  "dependencies": {
+    "nodemailer": "^7.0.12",
+    "redis": "^4.7.0"
+  }
+}
