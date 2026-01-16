@@ -9,10 +9,16 @@ const redis = createClient({
 });
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'mailhog',
-  port: Number(process.env.SMTP_PORT) || 1025,
-  secure: false,
-  ignoreTLS: true
+  host: process.env.SMTP_HOST || 'mta',
+  port: Number(process.env.SMTP_PORT) || 25,
+  secure: Number(process.env.SMTP_PORT) === 465, // True for 465, false for 587/25
+  auth: process.env.SMTP_USER ? {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS
+  } : undefined, // No auth for local MTA
+  tls: {
+    rejectUnauthorized: false
+  }
 });
 
 redis.on('error', (err) => console.log('❌ Redis Error:', err.message));
