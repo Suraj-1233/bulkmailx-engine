@@ -70,6 +70,28 @@ app.get('/api/queue', async (req, res) => {
   }
 });
 
+// Unsubscribe Endpoint
+app.get('/api/unsubscribe', async (req, res) => {
+  try {
+    const { email } = req.query;
+    if (!email) {
+      return res.status(400).send('Email reference missing.');
+    }
+
+    await redis.sAdd('suppressed_emails', email);
+
+    res.send(`
+      <div style="font-family: sans-serif; text-align: center; padding: 50px;">
+        <h1 style="color: #10b981;">Unsubscribed</h1>
+        <p>You have been successfully removed from our mailing list.</p>
+        <p style="color: #666;">${email}</p>
+      </div>
+    `);
+  } catch (error) {
+    res.status(500).send('Error processing request.');
+  }
+});
+
 // Frontend fallback
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/index.html'));

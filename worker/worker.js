@@ -42,6 +42,17 @@ redis.on('error', (err) => console.log('❌ Redis Error:', err.message));
 
 async function sendEmail(data) {
   try {
+    // 1. Check if email is in suppression list (Unsubscribed)
+    const isSuppressed = await redis.sIsMember('suppressed_emails', data.email);
+    if (isSuppressed) {
+      console.log(`🚫 SKIPPED: ${data.email} (Unsubscribed)`);
+      return;
+    }
+
+    // 2. Generate Unsubscribe Link (Points to our API)
+    // Note: In prod, replace localhost:3000 with your actual domain
+    const unsubscribeLink = `http://localhost:3000/api/unsubscribe?email=${encodeURIComponent(data.email)}`;
+
     const info = await transporter.sendMail({
       from: '"BulkMailX System" <system@bulkmailx.io>',
       to: data.email,
@@ -53,7 +64,10 @@ async function sendEmail(data) {
             ${data.content}
           </div>
           <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;" />
-          <small style="color: #888;">Powered by BulkMailX Worker</small>
+          <div style="text-align: center; font-size: 12px; color: #888;">
+            <p>Sent via BulkMailX Engine</p>
+            <a href="${unsubscribeLink}" style="color: #6366f1; text-decoration: none;">Unsubscribe</a>
+          </div>
         </div>
       `
     });
